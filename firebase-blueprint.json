@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "LandingPageEmail": {
+      "title": "Landing Page Email",
+      "description": "Stores emails collected from the landing page sign-up form.",
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email address of the user."
+        },
+        "wantsToRide": {
+          "type": "boolean",
+          "description": "Whether the user wants to ride the wave."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the email was submitted."
+        }
+      },
+      "required": ["firstName", "email", "wantsToRide", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/landing_page_emails/{emailId}": {
+      "schema": "LandingPageEmail",
+      "description": "Collection of emails collected from the landing page."
+    }
+  }
+}

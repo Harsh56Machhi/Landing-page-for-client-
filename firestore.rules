@@ -1,0 +1,54 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: landing_page_emails
+// Document ID: auto-generated
+// Fields:
+//   - firstName: string (required, 1-100 chars) - The user's first name
+//   - email: string (required, email format) - The user's email address
+//   - wantsToRide: bool (required) - Whether the user wants to ride the wave
+//   - createdAt: timestamp (required) - When the email was submitted
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidEmail(email) {
+      return email is string && 
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             email.size() < 256;
+    }
+
+    function isValidLandingPageEmail(data) {
+      return data.keys().hasAll(['firstName', 'email', 'wantsToRide', 'createdAt']) &&
+             data.keys().hasOnly(['firstName', 'email', 'wantsToRide', 'createdAt']) &&
+             data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 100 &&
+             isValidEmail(data.email) &&
+             data.wantsToRide is bool &&
+             data.createdAt is timestamp;
+    }
+
+    // Collection: landing_page_emails
+    match /landing_page_emails/{emailId} {
+      // Allow anyone to create an entry (public sign-up)
+      // We validate the data strictly
+      allow create: if isValidLandingPageEmail(request.resource.data);
+      
+      // Only authenticated admins can read/list/delete emails
+      // For this prototype, we'll restrict read to no one by default 
+      // unless we want to allow the user who submitted it to see it, 
+      // but usually landing page emails are admin-only.
+      // We'll set it to false for now as per instructions "never make any collection publicly readable"
+      allow read, list: if false; 
+      allow update, delete: if false;
+    }
+  }
+}
